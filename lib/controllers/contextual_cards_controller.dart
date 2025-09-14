@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import '../models/card_group_model.dart';
 import '../services/contextual_cards_service.dart';
@@ -13,33 +15,93 @@ class ContextualCardsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Initialize controller
-    loadCards();
+    // Initialize service on app start and then load cards
+    initializeAndLoadCards();
   }
 
-  // Methods
+  // Initialize service and load cards (only called on app start)
+  Future<void> initializeAndLoadCards() async {
+    try {
+      isLoading.value = true;
+      hasError.value = false;
+      errorMessage.value = '';
+
+      // Initialize service - this clears remind later cards on app start
+      await ContextualCardsService.initialize();
+
+      // Now load cards
+      final fetchedCardGroups =
+          await ContextualCardsService.fetchContextualCards();
+      cardGroups.value = fetchedCardGroups;
+
+      // Log success
+      log(
+        'Successfully initialized and loaded ${fetchedCardGroups.length} card groups',
+      );
+    } catch (e) {
+      hasError.value = true;
+      log('Error in initializeAndLoadCards: ${e.toString()}');
+
+      if (e.toString().contains('ApiException')) {
+        // Extract the actual error message from ApiException
+        final parts = e.toString().split(': ');
+        if (parts.length > 1) {
+          errorMessage.value = parts.sublist(1).join(': ');
+        } else {
+          errorMessage.value = AppConstants.serverErrorMessage;
+        }
+      } else {
+        errorMessage.value = AppConstants.networkErrorMessage;
+      }
+
+      // Show error snackbar with more specific message
+      Get.snackbar(
+        'Error Loading Cards',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 5),
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Load cards without initialization (used for refresh)
   Future<void> loadCards() async {
     try {
       isLoading.value = true;
       hasError.value = false;
       errorMessage.value = '';
 
+      // Don't call initialize here - this preserves remind later cards during refresh
       final fetchedCardGroups =
           await ContextualCardsService.fetchContextualCards();
       cardGroups.value = fetchedCardGroups;
+
+      // Log success
+      log('Successfully refreshed ${fetchedCardGroups.length} card groups');
     } catch (e) {
       hasError.value = true;
+      log('Error in loadCards: ${e.toString()}');
+
       if (e.toString().contains('ApiException')) {
-        errorMessage.value = e.toString().split(': ').last;
+        // Extract the actual error message from ApiException
+        final parts = e.toString().split(': ');
+        if (parts.length > 1) {
+          errorMessage.value = parts.sublist(1).join(': ');
+        } else {
+          errorMessage.value = AppConstants.serverErrorMessage;
+        }
       } else {
         errorMessage.value = AppConstants.networkErrorMessage;
       }
 
       // Show error snackbar
       Get.snackbar(
-        'Error',
+        'Error Loading Cards',
         errorMessage.value,
         snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 3),
       );
     } finally {
       isLoading.value = false;

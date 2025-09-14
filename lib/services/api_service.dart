@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:http/http.dart' as http;
 import '../constants/app_constants.dart';
 import '../models/api_response_model.dart';
@@ -9,55 +10,49 @@ class ApiService {
   );
 
   // GET request
-  static Future<Map<String, dynamic>> get(String endpoint) async {
+  static Future<dynamic> get(String endpoint) async {
     try {
       final uri = Uri.parse(endpoint);
+      log('Making API request to: $endpoint');
       final response = await http.get(uri).timeout(_timeout);
 
       return _handleResponse(response);
     } catch (e) {
-      throw _handleError(e);
-    }
-  }
-
-  // POST request
-  static Future<Map<String, dynamic>> post(
-    String endpoint,
-    Map<String, dynamic> data,
-  ) async {
-    try {
-      final uri = Uri.parse(endpoint);
-      final response = await http
-          .post(
-            uri,
-            headers: {'Content-Type': 'application/json'},
-            body: json.encode(data),
-          )
-          .timeout(_timeout);
-
-      return _handleResponse(response);
-    } catch (e) {
+      log('API Request Error: ${e.toString()}');
       throw _handleError(e);
     }
   }
 
   // Handle HTTP response
-  static Map<String, dynamic> _handleResponse(http.Response response) {
+  static dynamic _handleResponse(http.Response response) {
     try {
-      final Map<String, dynamic> data = json.decode(response.body);
+      log('API Response Status: ${response.statusCode}');
+      log('API Response Body: ${response.body}');
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        final dynamic data = json.decode(response.body);
         return data;
       } else {
-        throw ApiException(
-          message: data['message'] ?? AppConstants.serverErrorMessage,
-          statusCode: response.statusCode,
-        );
+        // Try to parse error message from response
+        try {
+          final errorData = json.decode(response.body);
+          final message =
+              errorData['message'] ?? AppConstants.serverErrorMessage;
+          throw ApiException(message: message, statusCode: response.statusCode);
+        } catch (parseError) {
+          // If can't parse error response, use generic message
+          throw ApiException(
+            message: AppConstants.serverErrorMessage,
+            statusCode: response.statusCode,
+          );
+        }
       }
     } catch (e) {
       if (e is ApiException) rethrow;
+
+      log('JSON Parse Error: ${e.toString()}');
       throw ApiException(
-        message: AppConstants.serverErrorMessage,
+        message: 'Failed to parse API response: ${e.toString()}',
         statusCode: response.statusCode,
       );
     }
@@ -76,18 +71,29 @@ class ApiService {
   // Specific method for fetching contextual cards
   static Future<List<ApiResponseModel>> fetchContextualCards() async {
     try {
+      log('Fetching contextual cards from API...');
       final response = await get(AppConstants.apiEndpoint);
 
-      // The API returns a list of response objects
+      log('API Response type: ${response.runtimeType}');
+
+      // Handle different response formats
       if (response is List) {
-        return (response as List<dynamic>)
+        log("API returned list with ${response.length} items");
+        return response
             .map((e) => ApiResponseModel.fromJson(e as Map<String, dynamic>))
             .toList();
-      } else {
-        // If single object, wrap in list
+      } else if (response is Map<String, dynamic>) {
+        log("API returned single object, wrapping in list");
         return [ApiResponseModel.fromJson(response)];
+      } else {
+        log('Unexpected response format: ${response.runtimeType}');
+        throw ApiException(
+          message: 'Unexpected API response format',
+          statusCode: 200,
+        );
       }
     } catch (e) {
+      log('Error in fetchContextualCards: ${e.toString()}');
       if (e is ApiException) rethrow;
       throw _handleError(e);
     }

@@ -13,42 +13,9 @@ class UrlLauncherService {
     try {
       final Uri uri = Uri.parse(url);
 
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        _showError('Could not launch URL: $url');
-      }
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
       _showError('Error launching URL: $e');
-    }
-  }
-
-  // Launch URL with specific mode
-  static Future<void> launchURLWithMode(String url, LaunchMode mode) async {
-    if (url.isEmpty) return;
-
-    HapticFeedback.lightImpact();
-
-    try {
-      final Uri uri = Uri.parse(url);
-
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: mode);
-      } else {
-        _showError('Could not launch URL: $url');
-      }
-    } catch (e) {
-      _showError('Error launching URL: $e');
-    }
-  }
-
-  // Validate URL format
-  static bool isValidUrl(String url) {
-    try {
-      final uri = Uri.parse(url);
-      return uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https');
-    } catch (e) {
-      return false;
     }
   }
 
