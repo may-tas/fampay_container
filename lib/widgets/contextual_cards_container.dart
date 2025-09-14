@@ -4,6 +4,7 @@ import '../controllers/contextual_cards_controller.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_text_styles.dart';
 import '../constants/app_dimensions.dart';
+import 'card_group_widget.dart';
 
 class ContextualCardsContainer extends GetView<ContextualCardsController> {
   const ContextualCardsContainer({super.key});
@@ -15,7 +16,6 @@ class ContextualCardsContainer extends GetView<ContextualCardsController> {
         return _buildEmptyState();
       }
 
-      // TODO: Implement actual card list in Phase 4
       return _buildCardsList();
     });
   }
@@ -51,32 +51,16 @@ class ContextualCardsContainer extends GetView<ContextualCardsController> {
   }
 
   Widget _buildCardsList() {
-    // Placeholder implementation - will be expanded in Phase 4
+    // Proper vertical list implementation with CardGroupWidget
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppDimensions.paddingMedium,
+      ),
       itemCount: controller.cardGroups.length,
       itemBuilder: (context, index) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: AppDimensions.marginMedium),
-          padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: AppDimensions.shadowBlurRadius,
-                spreadRadius: AppDimensions.shadowSpreadRadius,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Text(
-            'Card Group $index - Implementation coming in Phase 4',
-            style: AppTextStyles.bodyMedium,
-          ),
-        );
+        final cardGroup = controller.cardGroups[index];
+        return CardGroupWidget(cardGroup: cardGroup);
       },
     );
   }
