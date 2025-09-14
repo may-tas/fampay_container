@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../constants/app_colors.dart';
+import '../../constants/app_dimensions.dart';
+import '../../constants/app_text_styles.dart';
 import '../card_widget.dart';
 
 class HC6CardWidget extends CardWidget {
@@ -6,48 +9,87 @@ class HC6CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    // HC6: Small Card with Arrow - placeholder implementation for Phase 4
-    return Container(
-      height: groupHeight ?? 32,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: _getBackgroundColor(),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Icon placeholder
-          if (card.hasIcon)
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                shape: BoxShape.circle,
+    return GestureDetector(
+      onTap: card.hasUrl ? () => _handleCardTap() : null,
+      child: Container(
+        height: groupHeight ?? AppDimensions.spacing32,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingSmall,
+          vertical: AppDimensions.spacing4,
+        ),
+        decoration: BoxDecoration(
+          color: _getBackgroundColor(),
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusXLarge),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Icon
+            if (card.hasIcon) _buildIcon(),
+            if (card.hasIcon) const SizedBox(width: AppDimensions.spacing8),
+            // Text
+            Flexible(
+              child: Text(
+                card.displayTitle,
+                style: AppTextStyles.labelSmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              child: const Icon(Icons.image, size: 12, color: Colors.grey),
             ),
-          if (card.hasIcon) const SizedBox(width: 8),
-          // Text
-          Flexible(
-            child: Text(
-              card.displayTitle,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            const SizedBox(width: AppDimensions.spacing8),
+            // Arrow
+            Icon(
+              Icons.arrow_forward_ios,
+              size: AppDimensions.spacing12,
+              color: AppColors.textPrimary,
             ),
-          ),
-          const SizedBox(width: 8),
-          // Arrow
-          const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.black),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildIcon() {
+    if (card.icon?.imageUrl != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppDimensions.iconSmall / 2),
+        child: Image.network(
+          card.icon!.imageUrl!,
+          width: AppDimensions.iconSmall,
+          height: AppDimensions.iconSmall,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildIconPlaceholder(),
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return _buildIconPlaceholder();
+          },
+        ),
+      );
+    }
+    return _buildIconPlaceholder();
+  }
+
+  Widget _buildIconPlaceholder() {
+    return Container(
+      width: AppDimensions.iconSmall,
+      height: AppDimensions.iconSmall,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        Icons.image,
+        size: AppDimensions.spacing12,
+        color: AppColors.textTertiary,
+      ),
+    );
+  }
+
+  void _handleCardTap() {
+    // TODO: Implement URL handling in Phase 8
   }
 
   Color _getBackgroundColor() {

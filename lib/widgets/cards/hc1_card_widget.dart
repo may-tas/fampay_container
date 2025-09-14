@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../constants/app_colors.dart';
+import '../../constants/app_dimensions.dart';
+import '../../constants/app_text_styles.dart';
 import '../card_widget.dart';
 
 class HC1CardWidget extends CardWidget {
@@ -6,76 +9,100 @@ class HC1CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    // HC1: Small Display Card - placeholder implementation for Phase 4
-    return Container(
-      height: groupHeight ?? 64,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _getBackgroundColor(),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          // Icon placeholder
-          if (card.hasIcon)
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.image, color: Colors.grey),
-            ),
-          if (card.hasIcon) const SizedBox(width: 12),
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  card.displayTitle,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (card.displayDescription.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+    return GestureDetector(
+      onTap: card.hasUrl ? () => _handleCardTap() : null,
+      child: Container(
+        height: groupHeight ?? AppDimensions.spacing64,
+        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+        decoration: BoxDecoration(
+          color: _getBackgroundColor(),
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusMedium),
+        ),
+        child: Row(
+          children: [
+            // Icon
+            if (card.hasIcon) _buildIcon(),
+            if (card.hasIcon) const SizedBox(width: AppDimensions.spacing12),
+            // Content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Title
                   Text(
-                    card.displayDescription,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    card.displayTitle,
+                    style: AppTextStyles.titleSmall.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  // Description
+                  if (card.displayDescription.isNotEmpty) ...[
+                    const SizedBox(height: AppDimensions.spacing4),
+                    Text(
+                      card.displayDescription,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Color _getBackgroundColor() {
-    if (card.hasBgColor) {
-      return _parseColor(card.bgColor!);
+  Widget _buildIcon() {
+    if (card.icon?.imageUrl != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppDimensions.iconMedium),
+        child: Image.network(
+          card.icon!.imageUrl!,
+          width: AppDimensions.iconXLarge,
+          height: AppDimensions.iconXLarge,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildIconPlaceholder(),
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return _buildIconPlaceholder();
+          },
+        ),
+      );
     }
-    return const Color(0xFFFBAF03); // Default yellow color from design
+    return _buildIconPlaceholder();
   }
 
-  Color _parseColor(String hexColor) {
-    try {
-      String cleanHex = hexColor.replaceAll('#', '');
-      if (cleanHex.length == 6) {
-        cleanHex = 'FF$cleanHex';
-      }
-      return Color(int.parse(cleanHex, radix: 16));
-    } catch (e) {
-      return const Color(0xFFFBAF03);
+  Widget _buildIconPlaceholder() {
+    return Container(
+      width: AppDimensions.iconXLarge,
+      height: AppDimensions.iconXLarge,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        Icons.image,
+        color: AppColors.textTertiary,
+        size: AppDimensions.iconMedium,
+      ),
+    );
+  }
+
+  void _handleCardTap() {
+    // TODO: Implement URL handling in Phase 8
+  }
+
+  Color _getBackgroundColor() {
+    if (card.hasBgColor) {
+      return AppColors.fromHex(card.bgColor!);
     }
+    return AppColors.warning; // Default yellow color from design
   }
 }

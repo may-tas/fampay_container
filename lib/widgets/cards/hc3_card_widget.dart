@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../constants/app_colors.dart';
+import '../../constants/app_dimensions.dart';
+import '../../constants/app_text_styles.dart';
 import '../card_widget.dart';
 
 class HC3CardWidget extends CardWidget {
@@ -6,106 +9,129 @@ class HC3CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    // HC3: Big Display Card - placeholder implementation for Phase 4
-    return Container(
-      height: groupHeight ?? 600,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: _getBackgroundColor(),
-      ),
-      child: Stack(
-        children: [
-          // Background Image placeholder
-          if (card.hasBgImage)
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  color: Colors.grey[300],
-                  child: const Center(
-                    child: Icon(Icons.image, size: 50, color: Colors.grey),
-                  ),
-                ),
-              ),
-            ),
-          // Content overlay
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 80,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  card.displayTitle,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (card.displayDescription.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+    return GestureDetector(
+      onTap: card.hasUrl ? () => _handleCardTap() : null,
+      child: Container(
+        height: groupHeight ?? 600,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
+          color: _getBackgroundColor(),
+        ),
+        child: Stack(
+          children: [
+            // Background Image
+            if (card.hasBgImage) _buildBackgroundImage(),
+            // Content overlay
+            Positioned(
+              left: AppDimensions.paddingLarge,
+              right: AppDimensions.paddingLarge,
+              bottom: card.hasCTA ? 100 : AppDimensions.paddingLarge,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    card.displayDescription,
-                    style: const TextStyle(fontSize: 16, color: Colors.white),
-                    maxLines: 2,
+                    card.displayTitle,
+                    style: AppTextStyles.headlineMedium.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (card.displayDescription.isNotEmpty) ...[
+                    const SizedBox(height: AppDimensions.spacing8),
+                    Text(
+                      card.displayDescription,
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        color: Colors.white,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          // CTA Button
-          if (card.hasCTA)
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 20,
-              child: ElevatedButton(
-                onPressed: () {
-                  // TODO: Handle CTA action in Phase 8
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  card.cta.first.text,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
               ),
             ),
-        ],
+            // CTA Button
+            if (card.hasCTA) _buildCTAButton(),
+          ],
+        ),
       ),
     );
   }
 
   Color _getBackgroundColor() {
     if (card.hasBgColor) {
-      return _parseColor(card.bgColor!);
+      return AppColors.fromHex(card.bgColor!);
     }
-    return const Color(0xFF6366F1); // Default purple color from design
+    return AppColors.primary; // Default purple color from design
   }
 
-  Color _parseColor(String hexColor) {
-    try {
-      String cleanHex = hexColor.replaceAll('#', '');
-      if (cleanHex.length == 6) {
-        cleanHex = 'FF$cleanHex';
-      }
-      return Color(int.parse(cleanHex, radix: 16));
-    } catch (e) {
-      return const Color(0xFF6366F1);
-    }
+  Widget _buildBackgroundImage() {
+    return Positioned.fill(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
+        child: Image.network(
+          card.bgImage!.imageUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              _buildImagePlaceholder(),
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return _buildImagePlaceholder();
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      color: AppColors.surfaceVariant,
+      child: Center(
+        child: Icon(
+          Icons.image,
+          size: AppDimensions.iconXLarge * 1.5,
+          color: AppColors.textTertiary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCTAButton() {
+    final cta = card.cta.first;
+    return Positioned(
+      left: AppDimensions.paddingLarge,
+      right: AppDimensions.paddingLarge,
+      bottom: AppDimensions.paddingLarge,
+      child: ElevatedButton(
+        onPressed: () => _handleCTATap(cta.url),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: cta.bgColor != null
+              ? AppColors.fromHex(cta.bgColor!)
+              : Colors.black,
+          foregroundColor: cta.textColor != null
+              ? AppColors.fromHex(cta.textColor!)
+              : Colors.white,
+          padding: const EdgeInsets.symmetric(
+            vertical: AppDimensions.paddingMedium,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(
+              AppDimensions.borderRadiusMedium,
+            ),
+          ),
+        ),
+        child: Text(cta.text, style: AppTextStyles.labelLarge),
+      ),
+    );
+  }
+
+  void _handleCardTap() {
+    // TODO: Implement URL handling in Phase 8
+  }
+
+  void _handleCTATap(String? url) {
+    // TODO: Implement CTA URL handling in Phase 8
   }
 }

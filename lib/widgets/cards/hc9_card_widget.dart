@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_dimensions.dart';
 import '../card_widget.dart';
 
 class HC9CardWidget extends CardWidget {
@@ -7,48 +8,77 @@ class HC9CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    // HC9: Dynamic Width Card - placeholder implementation for Phase 4
-    return Container(
-      height: groupHeight ?? 195,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        gradient: _getGradient(),
-      ),
-      child: Stack(
-        children: [
-          // Background Image placeholder
-          if (card.hasBgImage)
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  color: Colors.grey[300],
-                  child: const Center(
-                    child: Icon(Icons.image, size: 30, color: Colors.grey),
-                  ),
-                ),
-              ),
-            ),
-          // Content overlay if needed
-          if (card.displayTitle.isNotEmpty)
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: Text(
-                card.displayTitle,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
+    return GestureDetector(
+      onTap: card.hasUrl ? () => _handleCardTap() : null,
+      child: Container(
+        height: groupHeight ?? 195,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
+          gradient: _getGradient(),
+        ),
+        child: Stack(
+          children: [
+            // Background Image
+            if (card.hasBgImage) _buildBackgroundImage(),
+            // Content overlay
+            if (card.displayTitle.isNotEmpty) _buildContentOverlay(),
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildBackgroundImage() {
+    return Positioned.fill(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
+        child: Image.network(
+          card.bgImage!.imageUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              _buildImagePlaceholder(),
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return _buildImagePlaceholder();
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      color: AppColors.surfaceVariant,
+      child: Center(
+        child: Icon(
+          Icons.image,
+          size: AppDimensions.spacing24,
+          color: AppColors.textTertiary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContentOverlay() {
+    return Positioned(
+      bottom: AppDimensions.paddingMedium,
+      left: AppDimensions.paddingMedium,
+      right: AppDimensions.paddingMedium,
+      child: Text(
+        card.displayTitle,
+        style: const TextStyle(
+          fontSize: 14,
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  void _handleCardTap() {
+    // TODO: Implement URL handling in Phase 8
   }
 
   LinearGradient _getGradient() {
