@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
+import '../../utils/gradient_utils.dart';
+import '../../utils/image_utils.dart';
+import '../../utils/style_utils.dart';
 import '../card_widget.dart';
+import '../formatted_text_widget.dart';
 
 class HC5CardWidget extends CardWidget {
   const HC5CardWidget({super.key, required super.card, super.groupHeight});
@@ -13,12 +17,16 @@ class HC5CardWidget extends CardWidget {
       onTap: card.hasUrl ? () => _handleCardTap() : null,
       child: Container(
         height: groupHeight ?? 200,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-          color: AppColors.surfaceVariant,
+        decoration: StyleUtils.createCardDecoration(
+          backgroundColor: _getBackgroundColor(),
+          gradient: _getBackgroundGradient(),
+          borderRadius: StyleUtils.getCardBorderRadius('HC5'),
+          boxShadow: StyleUtils.getCardTypeShadow('HC5'),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
+          borderRadius: BorderRadius.circular(
+            StyleUtils.getCardBorderRadius('HC5'),
+          ),
           child: Stack(
             children: [
               // Background Image
@@ -27,7 +35,7 @@ class HC5CardWidget extends CardWidget {
               else
                 _buildImagePlaceholder(),
               // Content overlay if needed
-              if (card.displayTitle.isNotEmpty) _buildContentOverlay(),
+              if (_hasContent()) _buildContentOverlay(),
             ],
           ),
         ),
@@ -37,16 +45,29 @@ class HC5CardWidget extends CardWidget {
 
   Widget _buildBackgroundImage() {
     return Positioned.fill(
-      child: Image.network(
-        card.bgImage!.imageUrl!,
+      child: ImageUtils.buildCardImage(
+        cardImage: card.bgImage!,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(),
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return _buildImagePlaceholder();
-        },
       ),
     );
+  }
+
+  bool _hasContent() {
+    return card.formattedTitle != null || card.displayTitle.isNotEmpty;
+  }
+
+  Gradient? _getBackgroundGradient() {
+    if (card.hasBgGradient) {
+      return GradientUtils.fromGradientModel(card.bgGradient!);
+    }
+    return null;
+  }
+
+  Color _getBackgroundColor() {
+    if (card.hasBgColor) {
+      return AppColors.fromHex(card.bgColor!);
+    }
+    return AppColors.surfaceVariant;
   }
 
   Widget _buildImagePlaceholder() {
@@ -68,24 +89,37 @@ class HC5CardWidget extends CardWidget {
       left: 0,
       right: 0,
       child: Container(
-        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
-          ),
+        padding: StyleUtils.getCardPadding('HC5'),
+        decoration: StyleUtils.createTextOverlay(
+          opacity: 0.7,
+          borderRadius: StyleUtils.getCardBorderRadius('HC5'),
         ),
-        child: Text(
-          card.displayTitle,
-          style: AppTextStyles.bodyLarge.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: _buildTitle(),
       ),
+    );
+  }
+
+  Widget _buildTitle() {
+    if (card.formattedTitle != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedTitle!,
+        baseStyle: AppTextStyles.bodyLarge.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayTitle,
+      style: AppTextStyles.bodyLarge.copyWith(
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
     );
   }
 

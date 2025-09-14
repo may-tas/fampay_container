@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
+import '../../utils/gradient_utils.dart';
+import '../../utils/image_utils.dart';
+import '../../utils/style_utils.dart';
 import '../card_widget.dart';
+import '../formatted_text_widget.dart';
 
 class HC3CardWidget extends CardWidget {
   const HC3CardWidget({super.key, required super.card, super.groupHeight});
@@ -10,17 +14,29 @@ class HC3CardWidget extends CardWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onLongPress: _handleLongPress,
       onTap: card.hasUrl ? () => _handleCardTap() : null,
       child: Container(
         height: groupHeight ?? 600,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-          color: _getBackgroundColor(),
+        decoration: StyleUtils.createCardDecoration(
+          backgroundColor: _getBackgroundColor(),
+          gradient: _getBackgroundGradient(),
+          borderRadius: StyleUtils.getCardBorderRadius('HC3'),
+          boxShadow: StyleUtils.getCardTypeShadow('HC3'),
         ),
         child: Stack(
           children: [
             // Background Image
             if (card.hasBgImage) _buildBackgroundImage(),
+            // Dark overlay for text readability
+            Positioned.fill(
+              child: Container(
+                decoration: StyleUtils.createTextOverlay(
+                  opacity: 0.4,
+                  borderRadius: StyleUtils.getCardBorderRadius('HC3'),
+                ),
+              ),
+            ),
             // Content overlay
             Positioned(
               left: AppDimensions.paddingLarge,
@@ -29,25 +45,10 @@ class HC3CardWidget extends CardWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    card.displayTitle,
-                    style: AppTextStyles.headlineMedium.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (card.displayDescription.isNotEmpty) ...[
+                  _buildTitle(),
+                  if (_hasDescription()) ...[
                     const SizedBox(height: AppDimensions.spacing8),
-                    Text(
-                      card.displayDescription,
-                      style: AppTextStyles.bodyLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    _buildDescription(),
                   ],
                 ],
               ),
@@ -60,6 +61,60 @@ class HC3CardWidget extends CardWidget {
     );
   }
 
+  Widget _buildTitle() {
+    if (card.formattedTitle != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedTitle!,
+        baseStyle: AppTextStyles.headlineMedium.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayTitle,
+      style: AppTextStyles.headlineMedium.copyWith(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+      ),
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _buildDescription() {
+    if (card.formattedDescription != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedDescription!,
+        baseStyle: AppTextStyles.bodyLarge.copyWith(color: Colors.white),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayDescription,
+      style: AppTextStyles.bodyLarge.copyWith(color: Colors.white),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  bool _hasDescription() {
+    return card.formattedDescription != null ||
+        card.displayDescription.isNotEmpty;
+  }
+
+  Gradient? _getBackgroundGradient() {
+    if (card.hasBgGradient) {
+      return GradientUtils.fromGradientModel(card.bgGradient!);
+    }
+    return null;
+  }
+
   Color _getBackgroundColor() {
     if (card.hasBgColor) {
       return AppColors.fromHex(card.bgColor!);
@@ -69,30 +124,11 @@ class HC3CardWidget extends CardWidget {
 
   Widget _buildBackgroundImage() {
     return Positioned.fill(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-        child: Image.network(
-          card.bgImage!.imageUrl!,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              _buildImagePlaceholder(),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return _buildImagePlaceholder();
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImagePlaceholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: Center(
-        child: Icon(
-          Icons.image,
-          size: AppDimensions.iconXLarge * 1.5,
-          color: AppColors.textTertiary,
+      child: ImageUtils.buildCardImage(
+        cardImage: card.bgImage!,
+        fit: BoxFit.cover,
+        borderRadius: BorderRadius.circular(
+          StyleUtils.getCardBorderRadius('HC3'),
         ),
       ),
     );
@@ -129,6 +165,15 @@ class HC3CardWidget extends CardWidget {
 
   void _handleCardTap() {
     // TODO: Implement URL handling in Phase 8
+  }
+
+  void _handleLongPress() {
+    // Show dismiss/remind later options for HC3 cards
+    _showActionDialog();
+  }
+
+  void _showActionDialog() {
+    // TODO: Implement action dialog in Phase 8
   }
 
   void _handleCTATap(String? url) {

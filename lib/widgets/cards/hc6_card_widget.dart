@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
+import '../../utils/image_utils.dart';
+import '../../utils/style_utils.dart';
 import '../card_widget.dart';
+import '../formatted_text_widget.dart';
 
 class HC6CardWidget extends CardWidget {
   const HC6CardWidget({super.key, required super.card, super.groupHeight});
@@ -13,13 +16,11 @@ class HC6CardWidget extends CardWidget {
       onTap: card.hasUrl ? () => _handleCardTap() : null,
       child: Container(
         height: groupHeight ?? AppDimensions.spacing32,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppDimensions.paddingSmall,
-          vertical: AppDimensions.spacing4,
-        ),
-        decoration: BoxDecoration(
-          color: _getBackgroundColor(),
-          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusXLarge),
+        padding: StyleUtils.getCardPadding('HC6'),
+        decoration: StyleUtils.createCardDecoration(
+          backgroundColor: _getBackgroundColor(),
+          borderRadius: StyleUtils.getCardBorderRadius('HC6'),
+          boxShadow: StyleUtils.getCardTypeShadow('HC6'),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -28,17 +29,7 @@ class HC6CardWidget extends CardWidget {
             if (card.hasIcon) _buildIcon(),
             if (card.hasIcon) const SizedBox(width: AppDimensions.spacing8),
             // Text
-            Flexible(
-              child: Text(
-                card.displayTitle,
-                style: AppTextStyles.labelSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            Flexible(child: _buildTitle()),
             const SizedBox(width: AppDimensions.spacing8),
             // Arrow
             Icon(
@@ -52,21 +43,37 @@ class HC6CardWidget extends CardWidget {
     );
   }
 
+  Widget _buildTitle() {
+    if (card.formattedTitle != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedTitle!,
+        baseStyle: AppTextStyles.labelSmall.copyWith(
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayTitle,
+      style: AppTextStyles.labelSmall.copyWith(
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
   Widget _buildIcon() {
     if (card.icon?.imageUrl != null) {
-      return ClipRRect(
+      return ImageUtils.buildCardImage(
+        cardImage: card.icon!,
+        width: AppDimensions.iconSmall,
+        height: AppDimensions.iconSmall,
         borderRadius: BorderRadius.circular(AppDimensions.iconSmall / 2),
-        child: Image.network(
-          card.icon!.imageUrl!,
-          width: AppDimensions.iconSmall,
-          height: AppDimensions.iconSmall,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildIconPlaceholder(),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return _buildIconPlaceholder();
-          },
-        ),
       );
     }
     return _buildIconPlaceholder();

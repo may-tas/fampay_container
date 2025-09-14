@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
+import '../../utils/gradient_utils.dart';
+import '../../utils/image_utils.dart';
+import '../../utils/style_utils.dart';
 import '../card_widget.dart';
+import '../formatted_text_widget.dart';
 
 class HC9CardWidget extends CardWidget {
   const HC9CardWidget({super.key, required super.card, super.groupHeight});
@@ -12,16 +16,18 @@ class HC9CardWidget extends CardWidget {
       onTap: card.hasUrl ? () => _handleCardTap() : null,
       child: Container(
         height: groupHeight ?? 195,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
+        decoration: StyleUtils.createCardDecoration(
+          backgroundColor: _getBackgroundColor(),
           gradient: _getGradient(),
+          borderRadius: StyleUtils.getCardBorderRadius('HC9'),
+          boxShadow: StyleUtils.getCardTypeShadow('HC9'),
         ),
         child: Stack(
           children: [
             // Background Image
             if (card.hasBgImage) _buildBackgroundImage(),
             // Content overlay
-            if (card.displayTitle.isNotEmpty) _buildContentOverlay(),
+            if (_hasContent()) _buildContentOverlay(),
           ],
         ),
       ),
@@ -30,33 +36,25 @@ class HC9CardWidget extends CardWidget {
 
   Widget _buildBackgroundImage() {
     return Positioned.fill(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
-        child: Image.network(
-          card.bgImage!.imageUrl!,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              _buildImagePlaceholder(),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return _buildImagePlaceholder();
-          },
+      child: ImageUtils.buildCardImage(
+        cardImage: card.bgImage!,
+        fit: BoxFit.cover,
+        borderRadius: BorderRadius.circular(
+          StyleUtils.getCardBorderRadius('HC9'),
         ),
       ),
     );
   }
 
-  Widget _buildImagePlaceholder() {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: Center(
-        child: Icon(
-          Icons.image,
-          size: AppDimensions.spacing24,
-          color: AppColors.textTertiary,
-        ),
-      ),
-    );
+  bool _hasContent() {
+    return card.formattedTitle != null || card.displayTitle.isNotEmpty;
+  }
+
+  Color _getBackgroundColor() {
+    if (card.hasBgColor) {
+      return AppColors.fromHex(card.bgColor!);
+    }
+    return AppColors.primary;
   }
 
   Widget _buildContentOverlay() {
@@ -64,16 +62,33 @@ class HC9CardWidget extends CardWidget {
       bottom: AppDimensions.paddingMedium,
       left: AppDimensions.paddingMedium,
       right: AppDimensions.paddingMedium,
-      child: Text(
-        card.displayTitle,
-        style: const TextStyle(
+      child: _buildTitle(),
+    );
+  }
+
+  Widget _buildTitle() {
+    if (card.formattedTitle != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedTitle!,
+        baseStyle: const TextStyle(
           fontSize: 14,
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayTitle,
+      style: const TextStyle(
+        fontSize: 14,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
       ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -83,32 +98,13 @@ class HC9CardWidget extends CardWidget {
 
   LinearGradient _getGradient() {
     if (card.hasBgGradient && card.bgGradient!.colors.isNotEmpty) {
-      try {
-        return LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: card.bgGradient!.colors
-              .map((colorString) => _parseColor(colorString))
-              .toList(),
-        );
-      } catch (e) {
-        // Fallback gradient
-      }
+      return GradientUtils.fromGradientModel(card.bgGradient!);
     }
 
     // Default gradient from design
-    return const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFFFBAF03), Color(0xFFFFD428)],
+    return GradientUtils.createLinearGradient(
+      colors: ['#FBAF03', '#FFD428'],
+      angle: 45,
     );
-  }
-
-  Color _parseColor(String hexColor) {
-    try {
-      return AppColors.fromHex(hexColor);
-    } catch (e) {
-      return const Color(0xFFFBAF03);
-    }
   }
 }

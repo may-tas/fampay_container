@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
+import '../../utils/image_utils.dart';
+import '../../utils/style_utils.dart';
 import '../card_widget.dart';
+import '../formatted_text_widget.dart';
 
 class HC1CardWidget extends CardWidget {
   const HC1CardWidget({super.key, required super.card, super.groupHeight});
@@ -13,10 +16,11 @@ class HC1CardWidget extends CardWidget {
       onTap: card.hasUrl ? () => _handleCardTap() : null,
       child: Container(
         height: groupHeight ?? AppDimensions.spacing64,
-        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
-        decoration: BoxDecoration(
-          color: _getBackgroundColor(),
-          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusMedium),
+        padding: StyleUtils.getCardPadding('HC1'),
+        decoration: StyleUtils.createCardDecoration(
+          backgroundColor: _getBackgroundColor(),
+          borderRadius: StyleUtils.getCardBorderRadius('HC1'),
+          boxShadow: StyleUtils.getCardTypeShadow('HC1'),
         ),
         child: Row(
           children: [
@@ -30,25 +34,11 @@ class HC1CardWidget extends CardWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Title
-                  Text(
-                    card.displayTitle,
-                    style: AppTextStyles.titleSmall.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  _buildTitle(),
                   // Description
-                  if (card.displayDescription.isNotEmpty) ...[
+                  if (_hasDescription()) ...[
                     const SizedBox(height: AppDimensions.spacing4),
-                    Text(
-                      card.displayDescription,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    _buildDescription(),
                   ],
                 ],
               ),
@@ -59,21 +49,58 @@ class HC1CardWidget extends CardWidget {
     );
   }
 
+  Widget _buildTitle() {
+    if (card.formattedTitle != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedTitle!,
+        baseStyle: AppTextStyles.titleSmall.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayTitle,
+      style: AppTextStyles.titleSmall.copyWith(color: AppColors.textPrimary),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _buildDescription() {
+    if (card.formattedDescription != null) {
+      return FormattedTextWidget(
+        formattedText: card.formattedDescription!,
+        baseStyle: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.textSecondary,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return Text(
+      card.displayDescription,
+      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  bool _hasDescription() {
+    return card.formattedDescription != null ||
+        card.displayDescription.isNotEmpty;
+  }
+
   Widget _buildIcon() {
     if (card.icon?.imageUrl != null) {
-      return ClipRRect(
+      return ImageUtils.buildCardImage(
+        cardImage: card.icon!,
+        width: AppDimensions.iconXLarge,
+        height: AppDimensions.iconXLarge,
         borderRadius: BorderRadius.circular(AppDimensions.iconMedium),
-        child: Image.network(
-          card.icon!.imageUrl!,
-          width: AppDimensions.iconXLarge,
-          height: AppDimensions.iconXLarge,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildIconPlaceholder(),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return _buildIconPlaceholder();
-          },
-        ),
       );
     }
     return _buildIconPlaceholder();
