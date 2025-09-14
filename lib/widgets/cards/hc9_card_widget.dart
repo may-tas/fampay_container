@@ -4,6 +4,7 @@ import '../../constants/app_dimensions.dart';
 import '../../utils/gradient_utils.dart';
 import '../../utils/image_utils.dart';
 import '../../utils/style_utils.dart';
+import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
 
@@ -12,8 +13,8 @@ class HC9CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: card.hasUrl ? () => _handleCardTap() : null,
+    return Material(
+      color: Colors.transparent,
       child: Container(
         height: groupHeight ?? 195,
         decoration: StyleUtils.createCardDecoration(
@@ -22,13 +23,19 @@ class HC9CardWidget extends CardWidget {
           borderRadius: StyleUtils.getCardBorderRadius('HC9'),
           boxShadow: StyleUtils.getCardTypeShadow('HC9'),
         ),
-        child: Stack(
-          children: [
-            // Background Image
-            if (card.hasBgImage) _buildBackgroundImage(),
-            // Content overlay
-            if (_hasContent()) _buildContentOverlay(),
-          ],
+        child: InkWell(
+          onTap: card.hasUrl ? _handleCardTap : null,
+          borderRadius: BorderRadius.circular(
+            StyleUtils.getCardBorderRadius('HC9'),
+          ),
+          child: Stack(
+            children: [
+              // Background Image
+              if (card.hasBgImage) _buildBackgroundImage(),
+              // Content overlay
+              if (_hasContent()) _buildContentOverlay(),
+            ],
+          ),
         ),
       ),
     );
@@ -93,7 +100,9 @@ class HC9CardWidget extends CardWidget {
   }
 
   void _handleCardTap() {
-    // TODO: Implement URL handling in Phase 8
+    if (card.hasUrl) {
+      UrlLauncherService.launchURL(card.url!);
+    }
   }
 
   LinearGradient _getGradient() {

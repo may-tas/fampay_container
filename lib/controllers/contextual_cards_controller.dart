@@ -17,12 +17,6 @@ class ContextualCardsController extends GetxController {
     loadCards();
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-    // Called when controller is removed from memory
-  }
-
   // Methods
   Future<void> loadCards() async {
     try {

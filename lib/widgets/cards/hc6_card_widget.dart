@@ -4,6 +4,7 @@ import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
 import '../../utils/image_utils.dart';
 import '../../utils/style_utils.dart';
+import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
 
@@ -12,32 +13,40 @@ class HC6CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: card.hasUrl ? () => _handleCardTap() : null,
+    return Material(
+      color: Colors.transparent,
       child: Container(
         height: groupHeight ?? AppDimensions.spacing32,
-        padding: StyleUtils.getCardPadding('HC6'),
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
           borderRadius: StyleUtils.getCardBorderRadius('HC6'),
           boxShadow: StyleUtils.getCardTypeShadow('HC6'),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Icon
-            if (card.hasIcon) _buildIcon(),
-            if (card.hasIcon) const SizedBox(width: AppDimensions.spacing8),
-            // Text
-            Flexible(child: _buildTitle()),
-            const SizedBox(width: AppDimensions.spacing8),
-            // Arrow
-            Icon(
-              Icons.arrow_forward_ios,
-              size: AppDimensions.spacing12,
-              color: AppColors.textPrimary,
+        child: InkWell(
+          onTap: card.hasUrl ? _handleCardTap : null,
+          borderRadius: BorderRadius.circular(
+            StyleUtils.getCardBorderRadius('HC6'),
+          ),
+          child: Padding(
+            padding: StyleUtils.getCardPadding('HC6'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icon
+                if (card.hasIcon) _buildIcon(),
+                if (card.hasIcon) const SizedBox(width: AppDimensions.spacing8),
+                // Text
+                Flexible(child: _buildTitle()),
+                const SizedBox(width: AppDimensions.spacing8),
+                // Arrow
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: AppDimensions.spacing12,
+                  color: AppColors.textPrimary,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -96,7 +105,9 @@ class HC6CardWidget extends CardWidget {
   }
 
   void _handleCardTap() {
-    // TODO: Implement URL handling in Phase 8
+    if (card.hasUrl) {
+      UrlLauncherService.launchURL(card.url!);
+    }
   }
 
   Color _getBackgroundColor() {

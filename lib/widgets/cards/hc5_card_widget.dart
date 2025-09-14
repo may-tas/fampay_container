@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
 import '../../utils/gradient_utils.dart';
 import '../../utils/image_utils.dart';
 import '../../utils/style_utils.dart';
+import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
 
@@ -13,8 +15,8 @@ class HC5CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: card.hasUrl ? () => _handleCardTap() : null,
+    return Material(
+      color: Colors.transparent,
       child: Container(
         height: groupHeight ?? 200,
         decoration: StyleUtils.createCardDecoration(
@@ -23,20 +25,26 @@ class HC5CardWidget extends CardWidget {
           borderRadius: StyleUtils.getCardBorderRadius('HC5'),
           boxShadow: StyleUtils.getCardTypeShadow('HC5'),
         ),
-        child: ClipRRect(
+        child: InkWell(
+          onTap: card.hasUrl ? _handleCardTap : null,
           borderRadius: BorderRadius.circular(
             StyleUtils.getCardBorderRadius('HC5'),
           ),
-          child: Stack(
-            children: [
-              // Background Image
-              if (card.hasBgImage)
-                _buildBackgroundImage()
-              else
-                _buildImagePlaceholder(),
-              // Content overlay if needed
-              if (_hasContent()) _buildContentOverlay(),
-            ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+              StyleUtils.getCardBorderRadius('HC5'),
+            ),
+            child: Stack(
+              children: [
+                // Background Image
+                if (card.hasBgImage)
+                  _buildBackgroundImage()
+                else
+                  _buildImagePlaceholder(),
+                // Content overlay if needed
+                if (_hasContent()) _buildContentOverlay(),
+              ],
+            ),
           ),
         ),
       ),
@@ -124,6 +132,9 @@ class HC5CardWidget extends CardWidget {
   }
 
   void _handleCardTap() {
-    // TODO: Implement URL handling in Phase 8
+    if (card.hasUrl) {
+      HapticFeedback.lightImpact();
+      UrlLauncherService.launchURL(card.url!);
+    }
   }
 }

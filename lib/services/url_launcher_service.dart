@@ -1,10 +1,14 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 
 class UrlLauncherService {
   // Launch URL in external browser
   static Future<void> launchURL(String url) async {
     if (url.isEmpty) return;
+
+    // Add haptic feedback for better UX
+    HapticFeedback.lightImpact();
 
     try {
       final Uri uri = Uri.parse(url);
@@ -22,6 +26,8 @@ class UrlLauncherService {
   // Launch URL with specific mode
   static Future<void> launchURLWithMode(String url, LaunchMode mode) async {
     if (url.isEmpty) return;
+
+    HapticFeedback.lightImpact();
 
     try {
       final Uri uri = Uri.parse(url);

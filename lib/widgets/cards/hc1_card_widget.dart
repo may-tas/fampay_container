@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
 import '../../utils/image_utils.dart';
 import '../../utils/style_utils.dart';
+import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
 
@@ -12,38 +14,47 @@ class HC1CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: card.hasUrl ? () => _handleCardTap() : null,
+    return Material(
+      color: Colors.transparent,
       child: Container(
         height: groupHeight ?? AppDimensions.spacing64,
-        padding: StyleUtils.getCardPadding('HC1'),
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
           borderRadius: StyleUtils.getCardBorderRadius('HC1'),
           boxShadow: StyleUtils.getCardTypeShadow('HC1'),
         ),
-        child: Row(
-          children: [
-            // Icon
-            if (card.hasIcon) _buildIcon(),
-            if (card.hasIcon) const SizedBox(width: AppDimensions.spacing12),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Title
-                  _buildTitle(),
-                  // Description
-                  if (_hasDescription()) ...[
-                    const SizedBox(height: AppDimensions.spacing4),
-                    _buildDescription(),
-                  ],
-                ],
-              ),
+        child: InkWell(
+          onTap: card.hasUrl ? _handleCardTap : null,
+          borderRadius: BorderRadius.circular(
+            StyleUtils.getCardBorderRadius('HC1'),
+          ),
+          child: Padding(
+            padding: StyleUtils.getCardPadding('HC1'),
+            child: Row(
+              children: [
+                // Icon
+                if (card.hasIcon) _buildIcon(),
+                if (card.hasIcon)
+                  const SizedBox(width: AppDimensions.spacing12),
+                // Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Title
+                      _buildTitle(),
+                      // Description
+                      if (_hasDescription()) ...[
+                        const SizedBox(height: AppDimensions.spacing4),
+                        _buildDescription(),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -123,13 +134,18 @@ class HC1CardWidget extends CardWidget {
   }
 
   void _handleCardTap() {
-    // TODO: Implement URL handling in Phase 8
+    if (card.hasUrl) {
+      // Add haptic feedback
+      HapticFeedback.lightImpact();
+      // Launch URL
+      UrlLauncherService.launchURL(card.url!);
+    }
   }
 
   Color _getBackgroundColor() {
     if (card.hasBgColor) {
       return AppColors.fromHex(card.bgColor!);
     }
-    return AppColors.warning; // Default yellow color from design
+    return AppColors.surface;
   }
 }
