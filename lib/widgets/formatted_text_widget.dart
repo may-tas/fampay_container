@@ -55,6 +55,46 @@ class FormattedTextWidget extends StatelessWidget {
   }
 
   TextSpan _buildTextSpan() {
+    // Handle placeholder-based templates (like "{}\nwith action\n{}")
+    if (formattedText.text.contains('{}')) {
+      return _buildPlaceholderBasedTextSpan();
+    }
+
+    // Handle direct text matching (legacy format)
+    return _buildDirectMatchTextSpan();
+  }
+
+  TextSpan _buildPlaceholderBasedTextSpan() {
+    final List<TextSpan> spans = [];
+    String template = formattedText.text;
+    int entityIndex = 0;
+
+    // Split by placeholders and replace with entities
+    final parts = template.split('{}');
+
+    for (int i = 0; i < parts.length; i++) {
+      // Add the text part
+      if (parts[i].isNotEmpty) {
+        spans.add(
+          TextSpan(
+            text: parts[i],
+            style: baseStyle ?? AppTextStyles.bodyMedium,
+          ),
+        );
+      }
+
+      // Add entity if available and not the last part
+      if (i < parts.length - 1 && entityIndex < formattedText.entities.length) {
+        final entity = formattedText.entities[entityIndex];
+        spans.add(_buildEntitySpan(entity));
+        entityIndex++;
+      }
+    }
+
+    return TextSpan(children: spans);
+  }
+
+  TextSpan _buildDirectMatchTextSpan() {
     final List<TextSpan> spans = [];
     String remainingText = formattedText.text;
     int currentIndex = 0;

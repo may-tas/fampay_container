@@ -17,7 +17,7 @@ class HC1CardWidget extends CardWidget {
     return Material(
       color: Colors.transparent,
       child: Container(
-        height: groupHeight ?? AppDimensions.spacing64,
+        height: groupHeight ?? 64.0,
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
           borderRadius: StyleUtils.getCardBorderRadius('HC1'),
@@ -41,13 +41,21 @@ class HC1CardWidget extends CardWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize:
+                        MainAxisSize.min, // Add this to prevent overflow
                     children: [
                       // Title
-                      _buildTitle(),
+                      Flexible(
+                        // Use Flexible instead of direct widget
+                        child: _buildTitle(),
+                      ),
                       // Description
                       if (_hasDescription()) ...[
                         const SizedBox(height: AppDimensions.spacing4),
-                        _buildDescription(),
+                        Flexible(
+                          // Use Flexible for description too
+                          child: _buildDescription(),
+                        ),
                       ],
                     ],
                   ),
