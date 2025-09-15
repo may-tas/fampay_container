@@ -13,12 +13,12 @@ class AppPages {
 
   static final routes = [
     GetPage(
-      name: _Paths.home,
+      name: Routes.home,
       page: () => const HomeView(),
       binding: HomeBinding(),
     ),
     GetPage(
-      name: _Paths.contextualCards,
+      name: Routes.contextualCards,
       page: () => const ContextualCardsView(),
       binding: ContextualCardsBinding(),
     ),
