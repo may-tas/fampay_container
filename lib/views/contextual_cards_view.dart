@@ -24,6 +24,8 @@ class ContextualCardsView extends GetView<ContextualCardsController> {
         ),
       ),
       body: RefreshIndicator(
+        color: AppColors.textPrimary,
+        backgroundColor: AppColors.background,
         onRefresh: () async {
           controller.refreshCards();
           // Wait for refresh to complete

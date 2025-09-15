@@ -3,7 +3,6 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
 import '../../utils/image_utils.dart';
-import '../../utils/style_utils.dart';
 import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
@@ -16,15 +15,19 @@ class HC6CardWidget extends CardWidget {
     return Material(
       color: Colors.transparent,
       child: Container(
-        height: groupHeight ?? AppDimensions.spacing32,
-        decoration: StyleUtils.createCardDecoration(
-          backgroundColor: _getBackgroundColor(),
+        height: groupHeight ?? 32,
+        decoration: BoxDecoration(
+          color: _getBackgroundColor(),
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusMedium),
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusSmall),
           child: Padding(
-            padding: StyleUtils.getCardPadding('HC6'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingSmall,
+              vertical: AppDimensions.paddingSmall,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -32,13 +35,13 @@ class HC6CardWidget extends CardWidget {
                 if (card.hasIcon) _buildIcon(),
                 if (card.hasIcon) const SizedBox(width: AppDimensions.spacing8),
                 // Text
-                Flexible(child: _buildTitle()),
+                Expanded(child: _buildTitle()),
                 const SizedBox(width: AppDimensions.spacing8),
                 // Arrow
                 Icon(
                   Icons.arrow_forward_ios,
-                  size: AppDimensions.spacing12,
-                  color: AppColors.textPrimary,
+                  size: 12,
+                  color: _getArrowColor(),
                 ),
               ],
             ),
@@ -54,49 +57,59 @@ class HC6CardWidget extends CardWidget {
         formattedText: card.formattedTitle!,
         baseStyle: AppTextStyles.labelSmall.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: _getTextColor(),
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
+    // Fallback to regular title
     return Text(
       card.displayTitle,
       style: AppTextStyles.labelSmall.copyWith(
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: _getTextColor(),
       ),
-      maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
   }
 
   Widget _buildIcon() {
     if (card.icon?.imageUrl != null) {
-      return ImageUtils.buildCardImage(
-        cardImage: card.icon!,
-        width: AppDimensions.iconSmall,
-        height: AppDimensions.iconSmall,
-        borderRadius: BorderRadius.circular(AppDimensions.iconSmall / 2),
+      // Use icon size from API, fallback to 16 as specified in JSON
+      final iconSize = (card.iconSize?.toDouble() ?? 16.0);
+
+      return Container(
+        width: iconSize,
+        height: iconSize,
+        decoration: BoxDecoration(
+          color: Colors.black87,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: ImageUtils.buildCardImage(
+            cardImage: card.icon!,
+            width: iconSize,
+            height: iconSize,
+            fit: BoxFit.cover,
+          ),
+        ),
       );
     }
     return _buildIconPlaceholder();
   }
 
   Widget _buildIconPlaceholder() {
+    final iconSize = (card.iconSize?.toDouble() ?? 16.0);
+
     return Container(
-      width: AppDimensions.iconSmall,
-      height: AppDimensions.iconSmall,
+      width: iconSize,
+      height: iconSize,
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        shape: BoxShape.circle,
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(4),
       ),
-      child: Icon(
-        Icons.image,
-        size: AppDimensions.spacing12,
-        color: AppColors.textTertiary,
-      ),
+      child: Icon(Icons.person, size: iconSize * 0.7, color: Colors.white),
     );
   }
 
@@ -108,20 +121,28 @@ class HC6CardWidget extends CardWidget {
 
   Color _getBackgroundColor() {
     if (card.hasBgColor) {
-      return _parseColor(card.bgColor!);
+      return AppColors.fromHex(card.bgColor!);
     }
-    return const Color(0xFFFBAF03); // Default yellow color from design
+    return AppColors.surface;
   }
 
-  Color _parseColor(String hexColor) {
-    try {
-      String cleanHex = hexColor.replaceAll('#', '');
-      if (cleanHex.length == 6) {
-        cleanHex = 'FF$cleanHex';
-      }
-      return Color(int.parse(cleanHex, radix: 16));
-    } catch (e) {
-      return const Color(0xFFFBAF03);
+  Color _getTextColor() {
+    if (card.hasBgColor) {
+      final bgColor = AppColors.fromHex(card.bgColor!);
+      // Use simple contrast logic
+      final luminance = bgColor.computeLuminance();
+      return luminance > 0.5 ? Colors.black87 : Colors.white;
     }
+    return AppColors.textPrimary;
+  }
+
+  Color _getArrowColor() {
+    if (card.hasBgColor) {
+      final bgColor = AppColors.fromHex(card.bgColor!);
+      // Use simple contrast logic
+      final luminance = bgColor.computeLuminance();
+      return luminance > 0.5 ? Colors.black54 : Colors.white70;
+    }
+    return AppColors.textSecondary;
   }
 }

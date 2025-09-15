@@ -126,7 +126,7 @@ class StyleUtils {
   static EdgeInsets getCardPadding(String cardType) {
     switch (cardType.toUpperCase()) {
       case 'HC1':
-        return const EdgeInsets.all(AppDimensions.paddingMedium);
+        return const EdgeInsets.all(AppDimensions.paddingSmall);
       case 'HC3':
         return const EdgeInsets.all(AppDimensions.paddingLarge);
       case 'HC5':

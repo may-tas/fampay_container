@@ -17,60 +17,131 @@ class CardGroupWidget extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.spacing16),
-      child: _buildCardGroupContent(),
+      child: _buildCardGroupContent(context),
     );
   }
 
-  Widget _buildCardGroupContent() {
+  Widget _buildCardGroupContent(BuildContext context) {
     // Handle HC9 special case (dynamic width cards - always scrollable)
     if (cardGroup.isHC9) {
       return _buildHC9CardGroup();
     }
 
-    // For other card types: HC1, HC3, HC5, HC6
+    // For HC5 cards, we need to handle dynamic height based on aspect ratio
+    if (cardGroup.designType == 'HC5') {
+      return _buildHC5CardGroup(context);
+    }
+
+    // For other card types: HC1, HC3, HC6
     // Check is_scrollable only when there are multiple cards
     if (cardGroup.cards.length > 1 && cardGroup.isScrollable) {
-      return _buildScrollableCardGroup();
+      return _buildScrollableCardGroup(context);
     }
 
     // Handle non-scrollable card groups (full width distribution)
-    return _buildNonScrollableCardGroup();
+    return _buildNonScrollableCardGroup(context);
   }
 
-  Widget _buildScrollableCardGroup() {
+  Widget _buildHC5CardGroup(BuildContext context) {
+    // Calculate height based on the first card's background image aspect ratio
+    double calculatedHeight = _calculateHC5Height(context);
+
+    // For single cards or when API specifies is_full_width: true
+    if (cardGroup.cards.length == 1 || cardGroup.isFullWidth == true) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingMedium,
+        ),
+        child: SizedBox(
+          height: calculatedHeight,
+          child: CardWidget.create(
+            card: cardGroup.cards.first,
+            designType: cardGroup.designType,
+            groupHeight: calculatedHeight,
+          ),
+        ),
+      );
+    }
+
+    // Multiple HC5 cards - scrollable or non-scrollable based on is_scrollable
+    if (cardGroup.isScrollable) {
+      return SizedBox(
+        height: calculatedHeight,
+        child: ScrollConfiguration(
+          behavior: CardScrollBehavior(),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+            ),
+            physics: const CardScrollPhysics(),
+            itemCount: cardGroup.cards.length,
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: AppDimensions.spacing12),
+            itemBuilder: (context, index) {
+              final card = cardGroup.cards[index];
+              return SizedBox(
+                width: _getScrollableCardWidth(context, card, index),
+                child: CardWidget.create(
+                  card: card,
+                  designType: cardGroup.designType,
+                  groupHeight: calculatedHeight,
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    } else {
+      // Non-scrollable multiple HC5 cards
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingMedium,
+        ),
+        child: SizedBox(
+          height: calculatedHeight,
+          child: Row(children: _buildNonScrollableCardList(calculatedHeight)),
+        ),
+      );
+    }
+  }
+
+  Widget _buildScrollableCardGroup(BuildContext context) {
     return SizedBox(
       height: _getCardGroupHeight(),
       child: ScrollConfiguration(
         behavior: CardScrollBehavior(),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-          ),
-          physics: const CardScrollPhysics(),
-          itemCount: cardGroup.cards.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(width: AppDimensions.spacing12),
-          itemBuilder: (context, index) {
-            final card = cardGroup.cards[index];
+        child: Builder(
+          builder: (context) => ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+            ),
+            physics: const CardScrollPhysics(),
+            itemCount: cardGroup.cards.length,
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: AppDimensions.spacing12),
+            itemBuilder: (context, index) {
+              final card = cardGroup.cards[index];
 
-            return SizedBox(
-              width: _getScrollableCardWidth(card, index),
-              child: CardWidget.create(
-                card: card,
-                designType: cardGroup.designType,
-                groupHeight: _getCardGroupHeight(),
-              ),
-            );
-          },
+              return SizedBox(
+                width: _getScrollableCardWidth(context, card, index),
+                child: CardWidget.create(
+                  card: card,
+                  designType: cardGroup.designType,
+                  groupHeight: _getCardGroupHeight(),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildNonScrollableCardGroup() {
-    // For non-scrollable groups, distribute cards equally across width
-    if (cardGroup.cards.length == 1) {
+  Widget _buildNonScrollableCardGroup(BuildContext context) {
+    // For single cards or when API specifies is_full_width: true
+    if (cardGroup.cards.length == 1 || cardGroup.isFullWidth == true) {
       return Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppDimensions.paddingMedium,
@@ -88,11 +159,11 @@ class CardGroupWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingMedium,
       ),
-      child: Row(children: _buildNonScrollableCardList()),
+      child: Row(children: _buildNonScrollableCardList(_getCardGroupHeight())),
     );
   }
 
-  List<Widget> _buildNonScrollableCardList() {
+  List<Widget> _buildNonScrollableCardList(double height) {
     List<Widget> cardWidgets = [];
 
     for (int index = 0; index < cardGroup.cards.length; index++) {
@@ -103,7 +174,7 @@ class CardGroupWidget extends StatelessWidget {
           child: CardWidget.create(
             card: card,
             designType: cardGroup.designType,
-            groupHeight: _getCardGroupHeight(),
+            groupHeight: height,
           ),
         ),
       );
@@ -150,11 +221,46 @@ class CardGroupWidget extends StatelessWidget {
     );
   }
 
+  double _calculateHC5Height(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final availableWidth = screenWidth - (AppDimensions.paddingMedium * 2);
+
+    // If we have multiple cards and they're not full width, calculate width per card
+    double cardWidth = availableWidth;
+    if (cardGroup.cards.length > 1 && cardGroup.isFullWidth != true) {
+      final spacingCount = cardGroup.cards.length - 1;
+      final totalSpacing = spacingCount * AppDimensions.spacing12;
+      cardWidth = (availableWidth - totalSpacing) / cardGroup.cards.length;
+    }
+
+    // Use the first card's background image aspect ratio to calculate height
+    if (cardGroup.cards.isNotEmpty) {
+      final firstCard = cardGroup.cards.first;
+      if (firstCard.bgImage?.aspectRatio != null) {
+        final aspectRatio = firstCard.bgImage!.aspectRatio!;
+        // Height = Width / AspectRatio
+        double calculatedHeight = cardWidth / aspectRatio;
+
+        // Apply reasonable bounds
+        calculatedHeight = calculatedHeight.clamp(120.0, 400.0);
+        return calculatedHeight;
+      }
+    }
+
+    // Use provided height if available
+    if (cardGroup.height != null) {
+      return cardGroup.height!;
+    }
+
+    // Default height for HC5
+    return 200.0;
+  }
+
   double _getCardGroupHeight() {
-    // For HC5, height is dynamic based on content
+    // For HC5, use the dynamic height calculation
     if (cardGroup.designType == 'HC5') {
-      // Use provided height if available, otherwise calculate based on content
-      return cardGroup.height ?? _calculateHC5DynamicHeight();
+      // This shouldn't be called for HC5 anymore, but keep as fallback
+      return cardGroup.height ?? 200;
     }
 
     // Return the height specified in the card group, or default based on design type
@@ -169,7 +275,7 @@ class CardGroupWidget extends StatelessWidget {
       case 'HC3':
         return 600.0; // Fixed height
       case 'HC6':
-        return 32.0; // Fixed height
+        return 64.0; // Fixed height
       case 'HC9':
         return 195.0; // Fixed height
       default:
@@ -177,36 +283,35 @@ class CardGroupWidget extends StatelessWidget {
     }
   }
 
-  double _calculateHC5DynamicHeight() {
-    // For HC5 cards, calculate dynamic height based on content
-    // This is a simplified calculation - in practice, you might measure text/image content
-    return 200.0; // Base height, could be enhanced with content measurement
-  }
-
-  double _getScrollableCardWidth(dynamic card, int index) {
+  double _getScrollableCardWidth(
+    BuildContext context,
+    dynamic card,
+    int index,
+  ) {
     // For HC9, use dynamic width calculation
     if (cardGroup.isHC9) {
       return _calculateHC9CardWidth(card);
     }
 
-    // For other scrollable card types (HC1, HC3, HC5, HC6)
-    // These are full-width when not scrolling, but have fixed widths when scrolling
+    // For other scrollable card types, calculate based on screen size and content
+    final screenWidth = MediaQuery.of(context).size.width;
+
     switch (cardGroup.designType) {
       case 'HC1':
-        // Small display cards: compact for efficiency
-        return 140.0;
+        // Small display cards: calculate based on screen size
+        return screenWidth * 0.70; // 70% of screen width
       case 'HC3':
         // Big display cards: wide but scrollable
-        return 320.0;
+        return screenWidth * 0.85; // 85% of screen width
       case 'HC5':
         // Image cards: medium width for good aspect ratio
-        return 180.0;
+        return screenWidth * 0.75; // 75% of screen width
       case 'HC6':
-        // Small arrow cards: very compact
-        return 100.0;
+        // Small arrow cards: compact
+        return screenWidth * 0.6; // 60% of screen width
       default:
         // Default width for unknown types
-        return 160.0;
+        return screenWidth * 0.5; // 50% of screen width as default
     }
   }
 

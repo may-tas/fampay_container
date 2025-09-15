@@ -6,8 +6,39 @@ import '../models/card_image_model.dart';
 class ImageUtils {
   ImageUtils._();
 
+  /// Build image from CardImageModel
+  static Widget buildCardImage({
+    required CardImageModel cardImage,
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.cover,
+    BorderRadius? borderRadius,
+    Widget? placeholder,
+    Widget? errorWidget,
+  }) {
+    if (cardImage.imageUrl == null || cardImage.imageUrl!.isEmpty) {
+      return errorWidget ??
+          _buildImageError(
+            width: width,
+            height: height,
+            aspectRatio: cardImage.aspectRatio,
+          );
+    }
+
+    return _buildNetworkImage(
+      imageUrl: cardImage.imageUrl!,
+      width: width,
+      height: height,
+      fit: fit,
+      borderRadius: borderRadius,
+      placeholder: placeholder,
+      errorWidget: errorWidget,
+      aspectRatio: cardImage.aspectRatio,
+    );
+  }
+
   /// Build network image with proper error handling and loading states
-  static Widget buildNetworkImage({
+  static Widget _buildNetworkImage({
     required String imageUrl,
     double? width,
     double? height,
@@ -51,37 +82,6 @@ class ImageUtils {
     }
 
     return imageWidget;
-  }
-
-  /// Build image from CardImageModel
-  static Widget buildCardImage({
-    required CardImageModel cardImage,
-    double? width,
-    double? height,
-    BoxFit fit = BoxFit.cover,
-    BorderRadius? borderRadius,
-    Widget? placeholder,
-    Widget? errorWidget,
-  }) {
-    if (cardImage.imageUrl == null || cardImage.imageUrl!.isEmpty) {
-      return errorWidget ??
-          _buildImageError(
-            width: width,
-            height: height,
-            aspectRatio: cardImage.aspectRatio,
-          );
-    }
-
-    return buildNetworkImage(
-      imageUrl: cardImage.imageUrl!,
-      width: width,
-      height: height,
-      fit: fit,
-      borderRadius: borderRadius,
-      placeholder: placeholder,
-      errorWidget: errorWidget,
-      aspectRatio: cardImage.aspectRatio,
-    );
   }
 
   /// Build image placeholder while loading
@@ -166,49 +166,5 @@ class ImageUtils {
     }
 
     return errorWidget;
-  }
-
-  /// Calculate aspect ratio from width and height
-  static double? calculateAspectRatio(int? width, int? height) {
-    if (width == null || height == null || width <= 0 || height <= 0) {
-      return null;
-    }
-    return width / height;
-  }
-
-  /// Get appropriate fit for different card types
-  static BoxFit getFitForCardType(String cardType) {
-    switch (cardType.toUpperCase()) {
-      case 'HC1':
-        return BoxFit.cover;
-      case 'HC3':
-        return BoxFit.cover;
-      case 'HC5':
-        return BoxFit.cover;
-      case 'HC6':
-        return BoxFit.cover;
-      case 'HC9':
-        return BoxFit.cover;
-      default:
-        return BoxFit.cover;
-    }
-  }
-
-  /// Get default border radius for card images
-  static BorderRadius getCardImageBorderRadius(String cardType) {
-    switch (cardType.toUpperCase()) {
-      case 'HC1':
-        return BorderRadius.circular(AppDimensions.borderRadiusLarge);
-      case 'HC3':
-        return BorderRadius.circular(AppDimensions.borderRadiusLarge);
-      case 'HC5':
-        return BorderRadius.circular(AppDimensions.borderRadiusLarge);
-      case 'HC6':
-        return BorderRadius.circular(AppDimensions.iconSmall / 2);
-      case 'HC9':
-        return BorderRadius.circular(AppDimensions.borderRadiusLarge);
-      default:
-        return BorderRadius.circular(AppDimensions.borderRadiusLarge);
-    }
   }
 }

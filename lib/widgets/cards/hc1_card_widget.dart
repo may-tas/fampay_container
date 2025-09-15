@@ -71,16 +71,12 @@ class HC1CardWidget extends CardWidget {
         baseStyle: AppTextStyles.titleSmall.copyWith(
           color: AppColors.textPrimary,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
     return Text(
       card.displayTitle,
       style: AppTextStyles.titleSmall.copyWith(color: AppColors.textPrimary),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -91,16 +87,12 @@ class HC1CardWidget extends CardWidget {
         baseStyle: AppTextStyles.bodySmall.copyWith(
           color: AppColors.textSecondary,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
     return Text(
       card.displayDescription,
       style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
   }
 

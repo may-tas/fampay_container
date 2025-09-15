@@ -16,7 +16,6 @@ class HC5CardWidget extends CardWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
       child: Container(
         height: groupHeight ?? 200,
         decoration: StyleUtils.createCardDecoration(
@@ -25,9 +24,13 @@ class HC5CardWidget extends CardWidget {
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-
+          borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
           child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+              AppDimensions.borderRadiusLarge,
+            ),
             child: Stack(
+              fit: StackFit.expand,
               children: [
                 // Background Image
                 if (card.hasBgImage)
@@ -45,12 +48,9 @@ class HC5CardWidget extends CardWidget {
   }
 
   Widget _buildBackgroundImage() {
-    return Positioned.fill(
-      child: ImageUtils.buildCardImage(
-        cardImage: card.bgImage!,
-        fit: BoxFit.cover,
-        borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
-      ),
+    return ImageUtils.buildCardImage(
+      cardImage: card.bgImage!,
+      fit: BoxFit.cover,
     );
   }
 
