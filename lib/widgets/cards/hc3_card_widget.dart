@@ -164,9 +164,16 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
     );
   }
 
-  bool _hasDescription() =>
-      widget.card.formattedDescription != null ||
-      widget.card.displayDescription.isNotEmpty;
+  bool _hasDescription() {
+    // For formatted description, check if entities have actual text content first
+    if (widget.card.formattedDescription != null) {
+      final entities = widget.card.formattedDescription!.entities;
+      return entities.any((entity) => entity.text.trim().isNotEmpty);
+    }
+
+    // Fallback to regular description
+    return widget.card.displayDescription.trim().isNotEmpty;
+  }
 
   Gradient? _getBackgroundGradient() {
     if (widget.card.hasBgGradient) {
@@ -225,7 +232,6 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
     return SlideTransition(
       position: _slideAnimation,
       child: Container(
-        width: 150,
         height: widget.groupHeight ?? 600,
         padding: const EdgeInsets.all(
           16,
@@ -234,14 +240,14 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Remind Later Action Item
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[100], // Light greyish-white background
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: GestureDetector(
-                onTap: _handleRemindLater,
+            InkWell(
+              onTap: _handleRemindLater,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[100], // Light greyish-white background
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -267,14 +273,14 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
 
             const SizedBox(height: 16), // Space between the two action items
             // Dismiss Now Action Item
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[100], // Light greyish-white background
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: GestureDetector(
-                onTap: _handleDismissNow,
+            InkWell(
+              onTap: _handleDismissNow,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[100], // Light greyish-white background
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

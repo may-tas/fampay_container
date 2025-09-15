@@ -73,25 +73,6 @@ class GradientUtils {
       return AppColors.primary; // Fallback color
     }
   }
-
-  /// Create radial gradient (for future use)
-  static RadialGradient createRadialGradient({
-    required List<String> colors,
-    Alignment center = Alignment.center,
-    double radius = 0.5,
-    List<double>? stops,
-  }) {
-    final gradientColors = colors
-        .map((colorString) => _parseColor(colorString))
-        .toList();
-
-    return RadialGradient(
-      center: center,
-      radius: radius,
-      colors: gradientColors,
-      stops: stops,
-    );
-  }
 }
 
 class GradientAlignment {

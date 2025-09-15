@@ -98,8 +98,14 @@ class HC1CardWidget extends CardWidget {
   }
 
   bool _hasDescription() {
-    return card.formattedDescription != null ||
-        card.displayDescription.isNotEmpty;
+    // For formatted description, check if entities have actual text content first
+    if (card.formattedDescription != null) {
+      final entities = card.formattedDescription!.entities;
+      return entities.any((entity) => entity.text.trim().isNotEmpty);
+    }
+
+    // Fallback to regular description
+    return card.displayDescription.trim().isNotEmpty;
   }
 
   Widget _buildIcon() {

@@ -15,8 +15,6 @@ class ContextualCardsView extends GetView<ContextualCardsController> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Contextual Cards', style: AppTextStyles.titleLarge),
-        backgroundColor: AppColors.surface,
-        elevation: 1,
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),

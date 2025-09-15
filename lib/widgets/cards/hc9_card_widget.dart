@@ -47,7 +47,14 @@ class HC9CardWidget extends CardWidget {
   }
 
   bool _hasContent() {
-    return card.formattedTitle != null || card.displayTitle.isNotEmpty;
+    // For formatted title, check if entities have actual text content first
+    if (card.formattedTitle != null) {
+      final entities = card.formattedTitle!.entities;
+      return entities.any((entity) => entity.text.trim().isNotEmpty);
+    }
+
+    // Fallback to regular title
+    return card.displayTitle.trim().isNotEmpty;
   }
 
   Color _getBackgroundColor() {

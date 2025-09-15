@@ -2,7 +2,6 @@ import 'package:fampay_container/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import '../models/card_group_model.dart';
 import '../constants/app_dimensions.dart';
-import '../utils/scroll_behavior_utils.dart';
 import 'card_widget.dart';
 
 class CardGroupWidget extends StatelessWidget {
@@ -68,29 +67,26 @@ class CardGroupWidget extends StatelessWidget {
     if (cardGroup.isScrollable) {
       return SizedBox(
         height: calculatedHeight,
-        child: ScrollConfiguration(
-          behavior: CardScrollBehavior(),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.paddingMedium,
-            ),
-            physics: const CardScrollPhysics(),
-            itemCount: cardGroup.cards.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppDimensions.spacing12),
-            itemBuilder: (context, index) {
-              final card = cardGroup.cards[index];
-              return SizedBox(
-                width: _getScrollableCardWidth(context, card, index),
-                child: CardWidget.create(
-                  card: card,
-                  designType: cardGroup.designType,
-                  groupHeight: calculatedHeight,
-                ),
-              );
-            },
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.paddingMedium,
           ),
+          physics: const BouncingScrollPhysics(),
+          itemCount: cardGroup.cards.length,
+          separatorBuilder: (context, index) =>
+              const SizedBox(width: AppDimensions.spacing12),
+          itemBuilder: (context, index) {
+            final card = cardGroup.cards[index];
+            return SizedBox(
+              width: _getScrollableCardWidth(context, card, index),
+              child: CardWidget.create(
+                card: card,
+                designType: cardGroup.designType,
+                groupHeight: calculatedHeight,
+              ),
+            );
+          },
         ),
       );
     } else {
@@ -110,32 +106,27 @@ class CardGroupWidget extends StatelessWidget {
   Widget _buildScrollableCardGroup(BuildContext context) {
     return SizedBox(
       height: _getCardGroupHeight(),
-      child: ScrollConfiguration(
-        behavior: CardScrollBehavior(),
-        child: Builder(
-          builder: (context) => ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.paddingMedium,
-            ),
-            physics: const CardScrollPhysics(),
-            itemCount: cardGroup.cards.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppDimensions.spacing12),
-            itemBuilder: (context, index) {
-              final card = cardGroup.cards[index];
-
-              return SizedBox(
-                width: _getScrollableCardWidth(context, card, index),
-                child: CardWidget.create(
-                  card: card,
-                  designType: cardGroup.designType,
-                  groupHeight: _getCardGroupHeight(),
-                ),
-              );
-            },
-          ),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingMedium,
         ),
+        physics: const BouncingScrollPhysics(),
+        itemCount: cardGroup.cards.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppDimensions.spacing12),
+        itemBuilder: (context, index) {
+          final card = cardGroup.cards[index];
+
+          return SizedBox(
+            width: _getScrollableCardWidth(context, card, index),
+            child: CardWidget.create(
+              card: card,
+              designType: cardGroup.designType,
+              groupHeight: _getCardGroupHeight(),
+            ),
+          );
+        },
       ),
     );
   }
@@ -193,31 +184,28 @@ class CardGroupWidget extends StatelessWidget {
     // HC9 cards have dynamic width based on aspect ratio
     return SizedBox(
       height: cardGroup.groupHeight,
-      child: ScrollConfiguration(
-        behavior: CardScrollBehavior(),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-          ),
-          physics: const CardScrollPhysics(),
-          itemCount: cardGroup.cards.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(width: AppDimensions.spacing12),
-          itemBuilder: (context, index) {
-            var card = cardGroup.cards[index];
-            double cardWidth = _calculateHC9CardWidth(card);
-
-            return SizedBox(
-              width: cardWidth,
-              child: CardWidget.create(
-                card: card,
-                designType: cardGroup.designType,
-                groupHeight: cardGroup.groupHeight,
-              ),
-            );
-          },
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingMedium,
         ),
+        physics: const BouncingScrollPhysics(),
+        itemCount: cardGroup.cards.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppDimensions.spacing12),
+        itemBuilder: (context, index) {
+          var card = cardGroup.cards[index];
+          double cardWidth = _calculateHC9CardWidth(card);
+
+          return SizedBox(
+            width: cardWidth,
+            child: CardWidget.create(
+              card: card,
+              designType: cardGroup.designType,
+              groupHeight: cardGroup.groupHeight,
+            ),
+          );
+        },
       ),
     );
   }
