@@ -20,7 +20,6 @@ class ContextualCardsController extends GetxController {
   /// Note: Implementation can be extended to use this URL in service calls
   void setCustomApiUrl(String apiUrl) {
     _customApiUrl = apiUrl;
-    // TODO: Pass custom URL to service layer when implemented
     log(
       'Custom API URL set: $_customApiUrl (currently using default endpoint)',
     );
