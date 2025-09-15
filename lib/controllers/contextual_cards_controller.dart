@@ -12,6 +12,20 @@ class ContextualCardsController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxList<CardGroupModel> cardGroups = <CardGroupModel>[].obs;
 
+  // Custom API URL support for plug-and-play usage
+  // Note: Currently uses default API, but can be extended for custom URLs
+  String? _customApiUrl;
+
+  /// Set a custom API URL for this controller instance
+  /// Note: Implementation can be extended to use this URL in service calls
+  void setCustomApiUrl(String apiUrl) {
+    _customApiUrl = apiUrl;
+    // TODO: Pass custom URL to service layer when implemented
+    log(
+      'Custom API URL set: $_customApiUrl (currently using default endpoint)',
+    );
+  }
+
   @override
   void onInit() {
     super.onInit();
