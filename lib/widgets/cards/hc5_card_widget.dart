@@ -5,7 +5,6 @@ import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
 import '../../utils/gradient_utils.dart';
 import '../../utils/image_utils.dart';
-import '../../utils/style_utils.dart';
 import '../../services/url_launcher_service.dart';
 import '../card_widget.dart';
 import '../formatted_text_widget.dart';
@@ -15,19 +14,18 @@ class HC5CardWidget extends CardWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      child: Container(
-        height: groupHeight ?? 200,
-        decoration: StyleUtils.createCardDecoration(
-          backgroundColor: _getBackgroundColor(),
-          gradient: _getBackgroundGradient(),
-        ),
-        child: InkWell(
-          onTap: card.hasUrl ? _handleCardTap : null,
+    return Container(
+      decoration:
+          const BoxDecoration(), // Explicitly no decoration to override parent
+      child: GestureDetector(
+        onTap: card.hasUrl ? _handleCardTap : null,
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              AppDimensions.borderRadiusLarge,
+          child: Container(
+            height: groupHeight ?? 200,
+            decoration: BoxDecoration(
+              color: _getBackgroundColor(),
+              gradient: _getBackgroundGradient(),
             ),
             child: Stack(
               fit: StackFit.expand,
@@ -55,7 +53,32 @@ class HC5CardWidget extends CardWidget {
   }
 
   bool _hasContent() {
-    return card.formattedTitle != null || card.displayTitle.isNotEmpty;
+    // For formatted title, check if entities have actual text content first
+    if (card.formattedTitle != null) {
+      final entities = card.formattedTitle!.entities;
+      final hasEntityContent = entities.any(
+        (entity) => entity.text.trim().isNotEmpty,
+      );
+      if (hasEntityContent) {
+        return true;
+      }
+    }
+
+    // Check displayTitle, but exclude placeholders and template patterns
+    final cleanTitle = card.displayTitle.trim();
+    if (cleanTitle.isNotEmpty) {
+      // Exclude common placeholders and template patterns
+      if (cleanTitle == '{}' ||
+          cleanTitle == '[]' ||
+          cleanTitle == '()' ||
+          RegExp(r'^[{}\[\]()]+$').hasMatch(cleanTitle) ||
+          RegExp(r'^[{}\s\n]+$').hasMatch(cleanTitle)) {
+        return false; // These are just placeholders
+      }
+      return true;
+    }
+
+    return false;
   }
 
   Gradient? _getBackgroundGradient() {
@@ -91,8 +114,14 @@ class HC5CardWidget extends CardWidget {
       left: 0,
       right: 0,
       child: Container(
-        padding: StyleUtils.getCardPadding('HC5'),
-        decoration: StyleUtils.createTextOverlay(opacity: 0.7),
+        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Colors.black54],
+          ),
+        ),
         child: _buildTitle(),
       ),
     );

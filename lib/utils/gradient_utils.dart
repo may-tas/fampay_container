@@ -92,27 +92,6 @@ class GradientUtils {
       stops: stops,
     );
   }
-
-  /// Create sweep gradient (for future use)
-  static SweepGradient createSweepGradient({
-    required List<String> colors,
-    Alignment center = Alignment.center,
-    double startAngle = 0.0,
-    double endAngle = math.pi * 2,
-    List<double>? stops,
-  }) {
-    final gradientColors = colors
-        .map((colorString) => _parseColor(colorString))
-        .toList();
-
-    return SweepGradient(
-      center: center,
-      startAngle: startAngle,
-      endAngle: endAngle,
-      colors: gradientColors,
-      stops: stops,
-    );
-  }
 }
 
 class GradientAlignment {
