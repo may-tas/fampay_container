@@ -1,3 +1,4 @@
+import 'package:fampay_container/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
@@ -25,7 +26,7 @@ class HC1CardWidget extends CardWidget {
           onTap: card.hasUrl ? _handleCardTap : null,
 
           child: Padding(
-            padding: StyleUtils.getCardPadding('HC1'),
+            padding: StyleUtils.getCardPadding(AppConstants.hc1),
             child: Row(
               children: [
                 // Icon

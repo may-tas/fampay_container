@@ -1,3 +1,5 @@
+import 'package:fampay_container/constants/app_constants.dart';
+
 import 'card_model.dart';
 
 class CardGroupModel {
@@ -60,11 +62,11 @@ class CardGroupModel {
   }
 
   // Utility getters
-  bool get isHC1 => designType == 'HC1';
-  bool get isHC3 => designType == 'HC3';
-  bool get isHC5 => designType == 'HC5';
-  bool get isHC6 => designType == 'HC6';
-  bool get isHC9 => designType == 'HC9';
+  bool get isHC1 => designType == AppConstants.hc1;
+  bool get isHC3 => designType == AppConstants.hc3;
+  bool get isHC5 => designType == AppConstants.hc5;
+  bool get isHC6 => designType == AppConstants.hc6;
+  bool get isHC9 => designType == AppConstants.hc9;
 
   bool get hasCards => cards.isNotEmpty;
   int get cardCount => cards.length;

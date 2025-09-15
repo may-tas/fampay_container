@@ -40,10 +40,4 @@ class AppColors {
     buffer.write(hexString.replaceFirst('#', ''));
     return Color(int.parse(buffer.toString(), radix: 16));
   }
-
-  // Utility function to convert hex with alpha
-  static Color fromHexWithAlpha(String hexString, {double alpha = 1.0}) {
-    final color = fromHex(hexString);
-    return color.withAlpha((alpha * 255).toInt());
-  }
 }

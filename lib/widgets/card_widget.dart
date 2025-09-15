@@ -1,3 +1,4 @@
+import 'package:fampay_container/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import '../models/card_model.dart';
 import 'cards/hc1_card_widget.dart';
@@ -19,15 +20,15 @@ abstract class CardWidget extends StatelessWidget {
     double? groupHeight,
   }) {
     switch (designType.toUpperCase()) {
-      case 'HC1':
+      case AppConstants.hc1:
         return HC1CardWidget(card: card, groupHeight: groupHeight);
-      case 'HC3':
+      case AppConstants.hc3:
         return HC3CardWidget(card: card, groupHeight: groupHeight);
-      case 'HC5':
+      case AppConstants.hc5:
         return HC5CardWidget(card: card, groupHeight: groupHeight);
-      case 'HC6':
+      case AppConstants.hc6:
         return HC6CardWidget(card: card, groupHeight: groupHeight);
-      case 'HC9':
+      case AppConstants.hc9:
         return HC9CardWidget(card: card, groupHeight: groupHeight);
       default:
         return _UnsupportedCardWidget(card: card, designType: designType);

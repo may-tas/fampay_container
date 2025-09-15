@@ -1,3 +1,4 @@
+import 'package:fampay_container/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import '../constants/app_dimensions.dart';
 
@@ -125,18 +126,18 @@ class StyleUtils {
   /// Get padding for card content
   static EdgeInsets getCardPadding(String cardType) {
     switch (cardType.toUpperCase()) {
-      case 'HC1':
+      case AppConstants.hc1:
         return const EdgeInsets.all(AppDimensions.paddingSmall);
-      case 'HC3':
+      case AppConstants.hc3:
         return const EdgeInsets.all(AppDimensions.paddingLarge);
-      case 'HC5':
+      case AppConstants.hc5:
         return const EdgeInsets.all(AppDimensions.paddingMedium);
-      case 'HC6':
+      case AppConstants.hc6:
         return const EdgeInsets.symmetric(
           horizontal: AppDimensions.paddingSmall,
           vertical: AppDimensions.spacing4,
         );
-      case 'HC9':
+      case AppConstants.hc9:
         return const EdgeInsets.all(AppDimensions.paddingMedium);
       default:
         return const EdgeInsets.all(AppDimensions.paddingMedium);

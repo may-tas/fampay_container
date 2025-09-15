@@ -1,3 +1,4 @@
+import 'package:fampay_container/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import '../models/card_group_model.dart';
 import '../constants/app_dimensions.dart';
@@ -28,7 +29,7 @@ class CardGroupWidget extends StatelessWidget {
     }
 
     // For HC5 cards, we need to handle dynamic height based on aspect ratio
-    if (cardGroup.designType == 'HC5') {
+    if (cardGroup.designType == AppConstants.hc5) {
       return _buildHC5CardGroup(context);
     }
 
@@ -258,7 +259,7 @@ class CardGroupWidget extends StatelessWidget {
 
   double _getCardGroupHeight() {
     // For HC5, use the dynamic height calculation
-    if (cardGroup.designType == 'HC5') {
+    if (cardGroup.designType == AppConstants.hc5) {
       // This shouldn't be called for HC5 anymore, but keep as fallback
       return cardGroup.height ?? 200;
     }
@@ -270,13 +271,13 @@ class CardGroupWidget extends StatelessWidget {
 
     // Default fixed heights for other design types
     switch (cardGroup.designType) {
-      case 'HC1':
+      case AppConstants.hc1:
         return 64.0; // Fixed height
-      case 'HC3':
+      case AppConstants.hc3:
         return 600.0; // Fixed height
-      case 'HC6':
+      case AppConstants.hc6:
         return 64.0; // Fixed height
-      case 'HC9':
+      case AppConstants.hc9:
         return 195.0; // Fixed height
       default:
         return 100.0;
@@ -297,16 +298,16 @@ class CardGroupWidget extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
 
     switch (cardGroup.designType) {
-      case 'HC1':
+      case AppConstants.hc1:
         // Small display cards: calculate based on screen size
         return screenWidth * 0.70; // 70% of screen width
-      case 'HC3':
+      case AppConstants.hc3:
         // Big display cards: wide but scrollable
         return screenWidth * 0.85; // 85% of screen width
-      case 'HC5':
+      case AppConstants.hc5:
         // Image cards: medium width for good aspect ratio
         return screenWidth * 0.75; // 75% of screen width
-      case 'HC6':
+      case AppConstants.hc6:
         // Small arrow cards: compact
         return screenWidth * 0.6; // 60% of screen width
       default:

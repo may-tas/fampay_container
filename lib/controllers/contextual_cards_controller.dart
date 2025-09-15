@@ -80,6 +80,11 @@ class ContextualCardsController extends GetxController {
 
       // Log success
       log('Successfully refreshed ${fetchedCardGroups.length} card groups');
+      Get.snackbar(
+        'Success',
+        AppConstants.refreshSuccessMessage,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (e) {
       hasError.value = true;
       log('Error in loadCards: ${e.toString()}');
