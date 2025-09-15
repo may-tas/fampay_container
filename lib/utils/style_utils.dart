@@ -1,46 +1,8 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 import '../constants/app_dimensions.dart';
 
 class StyleUtils {
   StyleUtils._();
-
-  /// Create card shadow based on elevation level
-  static List<BoxShadow> getCardShadow({
-    double elevation = 2.0,
-    Color? shadowColor,
-    double blurRadius = 8.0,
-    Offset offset = const Offset(0, 2),
-  }) {
-    return [
-      BoxShadow(
-        color: (shadowColor ?? AppColors.shadow).withValues(
-          alpha: elevation * 0.05,
-        ),
-        blurRadius: blurRadius,
-        spreadRadius: 0,
-        offset: offset,
-      ),
-    ];
-  }
-
-  /// Get card shadow for specific card types
-  static List<BoxShadow> getCardTypeShadow(String cardType) {
-    switch (cardType.toUpperCase()) {
-      case 'HC1':
-        return getCardShadow(elevation: 1.0);
-      case 'HC3':
-        return getCardShadow(elevation: 3.0, offset: const Offset(0, 4));
-      case 'HC5':
-        return getCardShadow(elevation: 2.0);
-      case 'HC6':
-        return []; // No shadow for small cards
-      case 'HC9':
-        return getCardShadow(elevation: 4.0, offset: const Offset(0, 6));
-      default:
-        return getCardShadow();
-    }
-  }
 
   /// Create rounded container with proper styling
   static BoxDecoration createCardDecoration({
@@ -57,24 +19,6 @@ class StyleUtils {
       boxShadow: boxShadow,
       border: border,
     );
-  }
-
-  /// Get border radius for card types
-  static double getCardBorderRadius(String cardType) {
-    switch (cardType.toUpperCase()) {
-      case 'HC1':
-        return AppDimensions.borderRadiusLarge;
-      case 'HC3':
-        return AppDimensions.borderRadiusLarge;
-      case 'HC5':
-        return AppDimensions.borderRadiusLarge;
-      case 'HC6':
-        return AppDimensions.borderRadiusXLarge;
-      case 'HC9':
-        return AppDimensions.borderRadiusLarge;
-      default:
-        return AppDimensions.borderRadiusLarge;
-    }
   }
 
   /// Create overlay decoration (for text on images)

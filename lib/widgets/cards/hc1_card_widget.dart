@@ -20,14 +20,10 @@ class HC1CardWidget extends CardWidget {
         height: groupHeight ?? 64.0,
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
-          borderRadius: StyleUtils.getCardBorderRadius('HC1'),
-          boxShadow: StyleUtils.getCardTypeShadow('HC1'),
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-          borderRadius: BorderRadius.circular(
-            StyleUtils.getCardBorderRadius('HC1'),
-          ),
+
           child: Padding(
             padding: StyleUtils.getCardPadding('HC1'),
             child: Row(

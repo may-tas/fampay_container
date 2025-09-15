@@ -5,6 +5,7 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_constants.dart';
 import '../../constants/app_dimensions.dart';
 import '../../constants/app_text_styles.dart';
+import '../../constants/asset_constants.dart';
 import '../../utils/gradient_utils.dart';
 import '../../utils/image_utils.dart';
 import '../../utils/style_utils.dart';
@@ -27,6 +28,7 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
     with TickerProviderStateMixin {
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
+  late Animation<Offset> _cardSlideAnimation;
   bool _isActionPanelVisible = false;
 
   @override
@@ -39,8 +41,16 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
 
     _slideAnimation =
         Tween<Offset>(
-          begin: const Offset(0, 1),
+          begin: const Offset(-1, 0), // Slide from left
           end: const Offset(0, 0),
+        ).animate(
+          CurvedAnimation(parent: _slideController, curve: Curves.easeInOut),
+        );
+
+    _cardSlideAnimation =
+        Tween<Offset>(
+          begin: const Offset(0, 0), // Card starts at normal position
+          end: const Offset(0.4, 0), // Card slides right to reveal left panel
         ).animate(
           CurvedAnimation(parent: _slideController, curve: Curves.easeInOut),
         );
@@ -54,67 +64,70 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        height: widget.groupHeight ?? 600,
-        decoration: StyleUtils.createCardDecoration(
-          backgroundColor: _getBackgroundColor(),
-          gradient: _getBackgroundGradient(),
-          borderRadius: StyleUtils.getCardBorderRadius('HC3'),
-          boxShadow: StyleUtils.getCardTypeShadow('HC3'),
-        ),
-        child: Stack(
-          children: [
-            // Main card content
-            InkWell(
-              onLongPress: _handleCardLongPress,
-              onTap: widget.card.hasUrl ? _handleCardTap : null,
-              borderRadius: BorderRadius.circular(
-                StyleUtils.getCardBorderRadius('HC3'),
-              ),
-              child: Stack(
-                children: [
-                  // Background Image
-                  if (widget.card.hasBgImage) _buildBackgroundImage(),
-                  // Dark overlay for text readability
-                  Positioned.fill(
-                    child: Container(
-                      decoration: StyleUtils.createTextOverlay(
-                        opacity: 0.4,
-                        borderRadius: StyleUtils.getCardBorderRadius('HC3'),
+    return GestureDetector(
+      onTap: () {
+        // Close action panel when tapping outside
+        if (_isActionPanelVisible) {
+          _hideActionPanel();
+        }
+      },
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          height: widget.groupHeight ?? 600,
+          decoration: StyleUtils.createCardDecoration(
+            backgroundColor: _getBackgroundColor(),
+            gradient: _getBackgroundGradient(),
+          ),
+          child: Stack(
+            children: [
+              // Main card content - slides left when action panel is visible
+              SlideTransition(
+                position: _cardSlideAnimation,
+                child: InkWell(
+                  onLongPress: _handleCardLongPress,
+                  onTap: () {
+                    if (_isActionPanelVisible) {
+                      _hideActionPanel();
+                    } else if (widget.card.hasUrl) {
+                      _handleCardTap();
+                    }
+                  },
+
+                  child: Stack(
+                    children: [
+                      // Background Image
+                      if (widget.card.hasBgImage) _buildBackgroundImage(),
+
+                      // Content overlay - repositioned for better spacing
+                      Positioned(
+                        left: AppDimensions.paddingLarge,
+                        right: AppDimensions.paddingLarge,
+                        top: 250,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTitle(),
+                            if (_hasDescription()) ...[
+                              const SizedBox(height: 8),
+                              _buildDescription(),
+                            ],
+                          ],
+                        ),
                       ),
-                    ),
+                      // CTA Button
+                      if (widget.card.hasCTA) _buildCTAButton(),
+                    ],
                   ),
-                  // Content overlay
-                  Positioned(
-                    left: AppDimensions.paddingLarge,
-                    right: AppDimensions.paddingLarge,
-                    bottom: widget.card.hasCTA
-                        ? 100
-                        : AppDimensions.paddingLarge,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildTitle(),
-                        if (_hasDescription()) ...[
-                          const SizedBox(height: AppDimensions.spacing8),
-                          _buildDescription(),
-                        ],
-                      ],
-                    ),
-                  ),
-                  // CTA Button
-                  if (widget.card.hasCTA) _buildCTAButton(),
-                ],
+                ),
               ),
-            ),
-            // Slide-up action panel
-            if (_isActionPanelVisible) _buildActionPanel(),
-          ],
+              // Slide-in action panel from right
+              if (_isActionPanelVisible) _buildActionPanel(),
+            ],
+          ),
         ),
       ),
-    );
+    ); // Close GestureDetector
   }
 
   Widget _buildTitle() {
@@ -122,11 +135,9 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
       return FormattedTextWidget(
         formattedText: widget.card.formattedTitle!,
         baseStyle: AppTextStyles.headlineMedium.copyWith(
-          color: Colors.white,
           fontWeight: FontWeight.bold,
+          height: 1.1,
         ),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
@@ -135,6 +146,7 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
       style: AppTextStyles.headlineMedium.copyWith(
         color: Colors.white,
         fontWeight: FontWeight.bold,
+        height: 1.1,
       ),
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
@@ -159,10 +171,9 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
     );
   }
 
-  bool _hasDescription() {
-    return widget.card.formattedDescription != null ||
-        widget.card.displayDescription.isNotEmpty;
-  }
+  bool _hasDescription() =>
+      widget.card.formattedDescription != null ||
+      widget.card.displayDescription.isNotEmpty;
 
   Gradient? _getBackgroundGradient() {
     if (widget.card.hasBgGradient) {
@@ -183,9 +194,7 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
       child: ImageUtils.buildCardImage(
         cardImage: widget.card.bgImage!,
         fit: BoxFit.cover,
-        borderRadius: BorderRadius.circular(
-          StyleUtils.getCardBorderRadius('HC3'),
-        ),
+        borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
       ),
     );
   }
@@ -220,63 +229,70 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
   }
 
   Widget _buildActionPanel() {
-    return SlideTransition(
-      position: _slideAnimation,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.black87,
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(StyleUtils.getCardBorderRadius('HC3')),
+    return Positioned(
+      left: 0,
+      top: 0,
+      bottom: 0,
+      child: SlideTransition(
+        position: _slideAnimation,
+        child: Container(
+          width: 150, // Fixed width for action panel
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.95),
           ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: _handleRemindLater,
-                child: Container(
-                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.schedule, color: Colors.white, size: 20),
-                      const SizedBox(width: AppDimensions.spacing8),
-                      Text(
-                        'Remind Later',
-                        style: AppTextStyles.labelMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
+          child: Column(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: _handleRemindLater,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(AssetConstants.remindLater),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'remind later',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            Container(width: 1, height: 60, color: Colors.white24),
-            Expanded(
-              child: GestureDetector(
-                onTap: _handleDismissNow,
-                child: Container(
-                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.close, color: Colors.white, size: 20),
-                      const SizedBox(width: AppDimensions.spacing8),
-                      Text(
-                        'Dismiss Now',
-                        style: AppTextStyles.labelMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
+              Container(height: 1, color: Colors.black12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: _handleDismissNow,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(AssetConstants.dismiss),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'dismiss now',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -284,7 +300,6 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
 
   void _handleCardTap() {
     HapticFeedback.lightImpact();
-
     if (widget.card.hasCTA && widget.card.cta.first.url != null) {
       UrlLauncherService.launchURL(widget.card.cta.first.url!);
     }
@@ -297,8 +312,8 @@ class _HC3CardWidgetState extends State<HC3CardWidget>
 
   void _handleCTATap(String? url) {
     HapticFeedback.lightImpact();
-    if (url != null && url.isNotEmpty) {
-      UrlLauncherService.launchURL(url);
+    if (url?.isNotEmpty == true) {
+      UrlLauncherService.launchURL(url!);
     }
   }
 

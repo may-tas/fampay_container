@@ -20,14 +20,10 @@ class HC9CardWidget extends CardWidget {
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
           gradient: _getGradient(),
-          borderRadius: StyleUtils.getCardBorderRadius('HC9'),
-          boxShadow: StyleUtils.getCardTypeShadow('HC9'),
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-          borderRadius: BorderRadius.circular(
-            StyleUtils.getCardBorderRadius('HC9'),
-          ),
+
           child: Stack(
             children: [
               // Background Image
@@ -46,9 +42,6 @@ class HC9CardWidget extends CardWidget {
       child: ImageUtils.buildCardImage(
         cardImage: card.bgImage!,
         fit: BoxFit.cover,
-        borderRadius: BorderRadius.circular(
-          StyleUtils.getCardBorderRadius('HC9'),
-        ),
       ),
     );
   }

@@ -19,14 +19,10 @@ class HC6CardWidget extends CardWidget {
         height: groupHeight ?? AppDimensions.spacing32,
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
-          borderRadius: StyleUtils.getCardBorderRadius('HC6'),
-          boxShadow: StyleUtils.getCardTypeShadow('HC6'),
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-          borderRadius: BorderRadius.circular(
-            StyleUtils.getCardBorderRadius('HC6'),
-          ),
+
           child: Padding(
             padding: StyleUtils.getCardPadding('HC6'),
             child: Row(

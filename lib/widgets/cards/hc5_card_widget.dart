@@ -22,18 +22,11 @@ class HC5CardWidget extends CardWidget {
         decoration: StyleUtils.createCardDecoration(
           backgroundColor: _getBackgroundColor(),
           gradient: _getBackgroundGradient(),
-          borderRadius: StyleUtils.getCardBorderRadius('HC5'),
-          boxShadow: StyleUtils.getCardTypeShadow('HC5'),
         ),
         child: InkWell(
           onTap: card.hasUrl ? _handleCardTap : null,
-          borderRadius: BorderRadius.circular(
-            StyleUtils.getCardBorderRadius('HC5'),
-          ),
+
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              StyleUtils.getCardBorderRadius('HC5'),
-            ),
             child: Stack(
               children: [
                 // Background Image
@@ -56,6 +49,7 @@ class HC5CardWidget extends CardWidget {
       child: ImageUtils.buildCardImage(
         cardImage: card.bgImage!,
         fit: BoxFit.cover,
+        borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
       ),
     );
   }
@@ -98,10 +92,7 @@ class HC5CardWidget extends CardWidget {
       right: 0,
       child: Container(
         padding: StyleUtils.getCardPadding('HC5'),
-        decoration: StyleUtils.createTextOverlay(
-          opacity: 0.7,
-          borderRadius: StyleUtils.getCardBorderRadius('HC5'),
-        ),
+        decoration: StyleUtils.createTextOverlay(opacity: 0.7),
         child: _buildTitle(),
       ),
     );
